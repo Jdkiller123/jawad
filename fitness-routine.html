@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fitness Routine Planner</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: "Inter", system-ui, sans-serif;
+        background: #f4f6fb;
+        color: #1c2331;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        padding: 0;
+        background: #f4f6fb;
+      }
+
+      h1,
+      h2,
+      h3,
+      strong {
+        margin: 0;
+      }
+
+      p {
+        margin: 0;
+        line-height: 1.6;
+      }
+
+      .app {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 48px 24px 80px;
+        display: flex;
+        flex-direction: column;
+        gap: 32px;
+      }
+
+      .app__header {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 24px;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .app__eyebrow {
+        text-transform: uppercase;
+        letter-spacing: 0.2em;
+        font-size: 0.72rem;
+        color: #6b7a99;
+      }
+
+      .app__subtitle {
+        margin-top: 8px;
+        color: #4b5670;
+      }
+
+      .app__summary {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 16px;
+        background: #fff;
+        padding: 16px 20px;
+        border-radius: 16px;
+        box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+      }
+
+      .app__summary-label {
+        display: block;
+        font-size: 0.75rem;
+        color: #6b7a99;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        margin-bottom: 6px;
+      }
+
+      .panel {
+        background: #fff;
+        border-radius: 20px;
+        padding: 24px;
+        box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+      }
+
+      .routine-form {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 16px;
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .field label {
+        font-size: 0.85rem;
+        color: #4b5670;
+      }
+
+      .field input,
+      .field select,
+      .field textarea {
+        padding: 12px 14px;
+        border-radius: 12px;
+        border: 1px solid #d6deea;
+        font-size: 0.95rem;
+        transition: border 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .field input:focus,
+      .field select:focus,
+      .field textarea:focus {
+        outline: none;
+        border-color: #5b7cfa;
+        box-shadow: 0 0 0 3px rgba(91, 124, 250, 0.2);
+      }
+
+      .field--wide {
+        grid-column: 1 / -1;
+      }
+
+      .button {
+        border: none;
+        border-radius: 12px;
+        padding: 12px 18px;
+        font-size: 0.95rem;
+        cursor: pointer;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .button:active {
+        transform: translateY(1px);
+      }
+
+      .button--primary {
+        background: #5b7cfa;
+        color: #fff;
+        box-shadow: 0 12px 24px rgba(91, 124, 250, 0.28);
+      }
+
+      .button--ghost {
+        background: #eef2ff;
+        color: #4052a5;
+      }
+
+      .button--danger {
+        background: #ffe4e6;
+        color: #b91c1c;
+      }
+
+      .button--small {
+        padding: 8px 12px;
+        font-size: 0.85rem;
+      }
+
+      .panel__header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+
+      .routine-list {
+        display: grid;
+        gap: 16px;
+      }
+
+      .empty-state {
+        margin: 0;
+        padding: 18px;
+        border-radius: 14px;
+        background: #eef2ff;
+        color: #4b5670;
+        font-weight: 500;
+      }
+
+      .routine-card {
+        border: 1px solid #e3e8f3;
+        border-radius: 16px;
+        padding: 16px;
+        display: grid;
+        gap: 12px;
+        background: #f9faff;
+      }
+
+      .routine-card header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .routine-card__day {
+        font-size: 0.85rem;
+        color: #6b7a99;
+        text-transform: uppercase;
+        letter-spacing: 0.2em;
+      }
+
+      .routine-card__focus {
+        font-size: 1.2rem;
+      }
+
+      .routine-card__meta {
+        font-weight: 600;
+        color: #5b7cfa;
+      }
+
+      .routine-card__detail {
+        display: grid;
+        gap: 8px;
+        font-size: 0.95rem;
+        color: #2f3a54;
+      }
+
+      .routine-card__detail span {
+        font-weight: 600;
+        color: #4b5670;
+      }
+
+      .routine-card footer {
+        display: flex;
+        gap: 12px;
+      }
+
+      @media (max-width: 720px) {
+        .app__header {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+
+        .panel__header {
+          flex-direction: column;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <header class="app__header">
+        <div>
+          <p class="app__eyebrow">Fitness Routine Planner</p>
+          <h1>Build your weekly workout flow</h1>
+          <p class="app__subtitle">
+            Track your focus, warmups, strength work, and cooldowns in one place.
+          </p>
+        </div>
+        <div class="app__summary">
+          <div>
+            <span class="app__summary-label">Total routines</span>
+            <strong id="routine-count">0</strong>
+          </div>
+          <div>
+            <span class="app__summary-label">Focus areas</span>
+            <strong id="focus-count">0</strong>
+          </div>
+        </div>
+      </header>
+
+      <section class="panel">
+        <form id="routine-form" class="routine-form">
+          <div class="field">
+            <label for="day">Day</label>
+            <select id="day" name="day" required>
+              <option value="">Select a day</option>
+              <option>Monday</option>
+              <option>Tuesday</option>
+              <option>Wednesday</option>
+              <option>Thursday</option>
+              <option>Friday</option>
+              <option>Saturday</option>
+              <option>Sunday</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="focus">Focus</label>
+            <input
+              id="focus"
+              name="focus"
+              type="text"
+              placeholder="Upper body, Cardio, Mobility"
+              required
+            />
+          </div>
+          <div class="field field--wide">
+            <label for="warmup">Warmup</label>
+            <input
+              id="warmup"
+              name="warmup"
+              type="text"
+              placeholder="5 min jump rope, dynamic stretches"
+              required
+            />
+          </div>
+          <div class="field field--wide">
+            <label for="workout">Main workout</label>
+            <textarea
+              id="workout"
+              name="workout"
+              rows="3"
+              placeholder="3x12 push ups, 4x10 rows, 15 min run"
+              required
+            ></textarea>
+          </div>
+          <div class="field field--wide">
+            <label for="cooldown">Cooldown</label>
+            <input
+              id="cooldown"
+              name="cooldown"
+              type="text"
+              placeholder="Stretching + breathing"
+              required
+            />
+          </div>
+          <div class="field">
+            <label for="duration">Duration (mins)</label>
+            <input
+              id="duration"
+              name="duration"
+              type="number"
+              min="10"
+              max="180"
+              value="45"
+              required
+            />
+          </div>
+          <div class="field">
+            <label for="energy">Energy level</label>
+            <select id="energy" name="energy" required>
+              <option value="">Pick one</option>
+              <option>Low</option>
+              <option>Moderate</option>
+              <option>High</option>
+            </select>
+          </div>
+          <div class="field field--wide">
+            <button type="submit" class="button button--primary">Add routine</button>
+            <button type="button" id="clear-all" class="button button--ghost">Clear all</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel">
+        <div class="panel__header">
+          <h2>Your weekly plan</h2>
+          <p>Tap a routine to edit or delete.</p>
+        </div>
+        <div id="routine-list" class="routine-list" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <template id="routine-card">
+      <article class="routine-card">
+        <header>
+          <div>
+            <p class="routine-card__day"></p>
+            <h3 class="routine-card__focus"></h3>
+          </div>
+          <span class="routine-card__meta"></span>
+        </header>
+        <div class="routine-card__detail"></div>
+        <footer>
+          <button class="button button--ghost button--small" data-action="edit">Edit</button>
+          <button class="button button--danger button--small" data-action="delete">Delete</button>
+        </footer>
+      </article>
+    </template>
+
+    <script>
+      const form = document.querySelector("#routine-form");
+      const routineList = document.querySelector("#routine-list");
+      const routineTemplate = document.querySelector("#routine-card");
+      const routineCount = document.querySelector("#routine-count");
+      const focusCount = document.querySelector("#focus-count");
+      const clearAllButton = document.querySelector("#clear-all");
+
+      const STORAGE_KEY = "fitness-routines";
+
+      const state = {
+        routines: [],
+        editId: null,
+      };
+
+      const loadRoutines = () => {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (!stored) {
+          return [];
+        }
+
+        try {
+          const parsed = JSON.parse(stored);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (error) {
+          return [];
+        }
+      };
+
+      const saveRoutines = () => {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.routines));
+      };
+
+      const updateSummary = () => {
+        routineCount.textContent = state.routines.length.toString();
+
+        const focusSet = new Set(state.routines.map((routine) => routine.focus.toLowerCase()));
+        focusCount.textContent = focusSet.size.toString();
+      };
+
+      const buildDetailRow = (label, value) => {
+        const row = document.createElement("p");
+        const title = document.createElement("span");
+        title.textContent = `${label}: `;
+        row.append(title, document.createTextNode(value));
+        return row;
+      };
+
+      const renderRoutines = () => {
+        routineList.innerHTML = "";
+
+        if (state.routines.length === 0) {
+          const emptyState = document.createElement("p");
+          emptyState.textContent = "Start by adding your first routine.";
+          emptyState.classList.add("empty-state");
+          routineList.appendChild(emptyState);
+          updateSummary();
+          return;
+        }
+
+        state.routines
+          .sort((a, b) => a.dayIndex - b.dayIndex)
+          .forEach((routine) => {
+            const card = routineTemplate.content.cloneNode(true);
+            card.querySelector(".routine-card__day").textContent = routine.day;
+            card.querySelector(".routine-card__focus").textContent = routine.focus;
+            card.querySelector(
+              ".routine-card__meta"
+            ).textContent = `${routine.duration} min · ${routine.energy}`;
+
+            const detail = card.querySelector(".routine-card__detail");
+            detail.append(
+              buildDetailRow("Warmup", routine.warmup),
+              buildDetailRow("Workout", routine.workout),
+              buildDetailRow("Cooldown", routine.cooldown)
+            );
+
+            const editButton = card.querySelector('[data-action="edit"]');
+            const deleteButton = card.querySelector('[data-action="delete"]');
+            editButton.addEventListener("click", () => startEdit(routine.id));
+            deleteButton.addEventListener("click", () => deleteRoutine(routine.id));
+
+            routineList.appendChild(card);
+          });
+
+        updateSummary();
+      };
+
+      const resetForm = () => {
+        form.reset();
+        form.querySelector("#duration").value = "45";
+        state.editId = null;
+        form.querySelector("button[type='submit']").textContent = "Add routine";
+      };
+
+      const populateForm = (routine) => {
+        form.day.value = routine.day;
+        form.focus.value = routine.focus;
+        form.warmup.value = routine.warmup;
+        form.workout.value = routine.workout;
+        form.cooldown.value = routine.cooldown;
+        form.duration.value = routine.duration;
+        form.energy.value = routine.energy;
+      };
+
+      const startEdit = (id) => {
+        const routine = state.routines.find((item) => item.id === id);
+        if (!routine) {
+          return;
+        }
+
+        state.editId = id;
+        populateForm(routine);
+        form.querySelector("button[type='submit']").textContent = "Update routine";
+        form.scrollIntoView({ behavior: "smooth", block: "start" });
+      };
+
+      const deleteRoutine = (id) => {
+        state.routines = state.routines.filter((routine) => routine.id !== id);
+        saveRoutines();
+        renderRoutines();
+
+        if (state.editId === id) {
+          resetForm();
+        }
+      };
+
+      const getDayIndex = (day) => {
+        const days = [
+          "Monday",
+          "Tuesday",
+          "Wednesday",
+          "Thursday",
+          "Friday",
+          "Saturday",
+          "Sunday",
+        ];
+        return days.indexOf(day);
+      };
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const formData = new FormData(form);
+        const routine = {
+          id: state.editId ?? crypto.randomUUID(),
+          day: formData.get("day"),
+          dayIndex: getDayIndex(formData.get("day")),
+          focus: formData.get("focus").trim(),
+          warmup: formData.get("warmup").trim(),
+          workout: formData.get("workout").trim(),
+          cooldown: formData.get("cooldown").trim(),
+          duration: formData.get("duration"),
+          energy: formData.get("energy"),
+        };
+
+        if (state.editId) {
+          state.routines = state.routines.map((item) =>
+            item.id === routine.id ? routine : item
+          );
+        } else {
+          state.routines.push(routine);
+        }
+
+        saveRoutines();
+        renderRoutines();
+        resetForm();
+      });
+
+      clearAllButton.addEventListener("click", () => {
+        state.routines = [];
+        saveRoutines();
+        renderRoutines();
+        resetForm();
+      });
+
+      state.routines = loadRoutines();
+      renderRoutines();
+    </script>
+  </body>
+</html>
